@@ -29,18 +29,6 @@ object SegmentText {
     return previous.trimEnd() + " " + next
   }
 
-  /** Texte affiché en direct : segments validés + segment en cours. */
-  fun live(committed: String, partial: String): String = append(committed, partial)
-
-  /** Dernière partie du texte, pour l'aperçu en direct. */
-  fun tail(text: String, max: Int): String {
-    if (text.length <= max) return text
-    val cut = text.substring(text.length - max)
-    val space = cut.indexOf(' ')
-    val clean = if (space in 1 until 24) cut.substring(space + 1) else cut
-    return "…$clean"
-  }
-
   private fun capitalize(s: String): String =
     s.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() }
 
@@ -89,8 +77,6 @@ class GoogleLocalSession(
   private val listener: Listener
 ) {
   interface Listener {
-    /** Texte complet entendu jusqu'ici (affichage en direct). */
-    fun onLiveText(text: String)
     /** Dictée terminée : texte final (éventuellement vide). */
     fun onFinished(text: String)
     /** Échec avant d'avoir entendu quoi que ce soit. */
@@ -99,7 +85,11 @@ class GoogleLocalSession(
 
   companion object {
     private const val TAG = "MurmureGoogle"
-    private const val FINISH_TIMEOUT_MS = 2500L
+    /**
+     * Après « stop », on attend au plus ce délai la version finale du dernier segment ;
+     * au-delà, on garde le dernier résultat partiel (quasi identique) pour insérer sans attendre.
+     */
+    private const val FINISH_TIMEOUT_MS = 350L
     private const val RESTART_DELAY_MS = 40L
     private const val MAX_QUICK_FAILURES = 4
     private const val QUICK_FAILURE_MS = 600L
@@ -138,7 +128,7 @@ class GoogleLocalSession(
     return true
   }
 
-  /** Fin demandée par l'utilisateur : on attend le dernier résultat (au plus 2,5 s). */
+  /** Fin demandée par l'utilisateur : dernier résultat attendu au plus 350 ms. */
   fun stop() {
     if (closed || stopping) return
     stopping = true
@@ -200,10 +190,6 @@ class GoogleLocalSession(
     partial = ""
   }
 
-  private fun publishLive() {
-    if (!closed) listener.onLiveText(SegmentText.live(committed, partial))
-  }
-
   private fun finish() {
     if (closed) return
     closed = true
@@ -255,7 +241,6 @@ class GoogleLocalSession(
       val text = firstResult(partialResults)
       if (text.isNotEmpty()) {
         partial = text
-        publishLive()
       }
     }
 
@@ -264,7 +249,6 @@ class GoogleLocalSession(
       val text = firstResult(results)
       if (text.isNotEmpty()) partial = text
       commitPartial()
-      publishLive()
       if (stopping) finish() else handler.postDelayed(restartRunnable, RESTART_DELAY_MS)
     }
 

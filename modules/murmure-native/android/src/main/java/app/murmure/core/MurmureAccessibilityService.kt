@@ -49,7 +49,6 @@ class MurmureAccessibilityService : AccessibilityService() {
   private var preloaded = false
   private var inForeground = false
   private val transcriptionGuard = TranscriptionGuard()
-  private var livePreview: LivePreview? = null
   private var googleSession: GoogleLocalSession? = null
   private var activeEngine: DictationEngine? = null
   private var recordStartedAt = 0L
@@ -77,7 +76,6 @@ class MurmureAccessibilityService : AccessibilityService() {
     transcriptionGuard.reopen()
     createNotificationChannel()
     overlay = BubbleOverlay(this, prefs, onTap = ::onBubbleTap, onLongPress = ::onBubbleLongPress)
-    livePreview = LivePreview(this)
     recorder = AudioRecorder(onLimitReached = { if (state == BubbleState.RECORDING) stopAndTranscribe() })
     MurmureNativeModule.notifyServiceStatusChanged()
     Log.i(TAG, "service connected")
@@ -125,7 +123,6 @@ class MurmureAccessibilityService : AccessibilityService() {
     googleSession?.cancel()
     googleSession = null
     activeEngine = null
-    livePreview?.hide()
     stopForegroundSafe()
     overlay?.hide()
     state = BubbleState.IDLE
@@ -141,7 +138,6 @@ class MurmureAccessibilityService : AccessibilityService() {
     cleanup()
     transcriptionGuard.shutdown()
     overlay = null
-    livePreview = null
     recorder = null
   }
 
@@ -261,7 +257,6 @@ class MurmureAccessibilityService : AccessibilityService() {
     googleSession?.cancel()
     googleSession = null
     handler.removeCallbacks(googleLimitRunnable)
-    livePreview?.hide()
     stopForegroundSafe()
     toast(R.string.murmure_toast_cancelled)
     setState(BubbleState.IDLE)
@@ -313,26 +308,15 @@ class MurmureAccessibilityService : AccessibilityService() {
     handler.postDelayed(googleLimitRunnable, GOOGLE_MAX_MS)
     overlay?.haptic()
     setState(BubbleState.RECORDING)
-    showLive("")
     return true
   }
 
-  private fun showLive(text: String) {
-    val bubble = overlay ?: return
-    livePreview?.show(text, getString(R.string.murmure_live_listening), bubble.positionY, bubble.size)
-  }
-
   private val googleListener = object : GoogleLocalSession.Listener {
-    override fun onLiveText(text: String) {
-      if (activeEngine == DictationEngine.GOOGLE_LOCAL) showLive(text)
-    }
-
     override fun onFinished(text: String) {
       if (activeEngine != DictationEngine.GOOGLE_LOCAL) return
       googleSession = null
       activeEngine = null
       handler.removeCallbacks(googleLimitRunnable)
-      livePreview?.hide()
       stopForegroundSafe()
       val duration = (SystemClock.elapsedRealtime() - recordStartedAt) / 1000.0
       val language = if (prefs.language == "auto") null else prefs.language
@@ -344,7 +328,6 @@ class MurmureAccessibilityService : AccessibilityService() {
       googleSession = null
       activeEngine = null
       handler.removeCallbacks(googleLimitRunnable)
-      livePreview?.hide()
       // En mode automatique, Whisper prend le relais s'il est installé (le micro reste actif).
       if (prefs.engine == "auto" && isModelReady()) {
         startWhisperRecording()

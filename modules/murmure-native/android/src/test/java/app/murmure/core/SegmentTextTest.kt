@@ -1,6 +1,7 @@
 package app.murmure.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,22 +30,6 @@ class SegmentTextTest {
   }
 
   @Test
-  fun `apercu en direct`() {
-    assertEquals("Un deux trois", SegmentText.live("Un deux", "trois"))
-    assertEquals("Un deux", SegmentText.live("Un deux", ""))
-  }
-
-  @Test
-  fun `fin du texte pour l'apercu`() {
-    val long = (1..100).joinToString(" ") { "mot$it" }
-    val tail = SegmentText.tail(long, 60)
-    assertTrue(tail.startsWith("…"))
-    assertTrue(tail.endsWith("mot100"))
-    assertTrue(tail.length <= 61)
-    assertEquals("court", SegmentText.tail("court", 60))
-  }
-
-  @Test
   fun `langue du moteur Android`() {
     assertEquals("fr-FR", SegmentText.languageTag("fr", "en"))
     assertEquals("en-US", SegmentText.languageTag("en", "fr"))
@@ -67,5 +52,18 @@ class SegmentTextTest {
     assertNull(SegmentText.choose("whisper", googleAvailable = true, whisperReady = false))
     assertEquals(DictationEngine.GOOGLE_LOCAL, SegmentText.choose("google", googleAvailable = true, whisperReady = false))
     assertNull(SegmentText.choose("google", googleAvailable = false, whisperReady = true))
+  }
+
+  @Test
+  fun `indication WhatsApp traitee comme champ vide`() {
+    fun field(text: String?, hint: String?, showing: Boolean = false) =
+      FieldInfo("com.whatsapp", true, false, 1, text, showing, 7, 7, hint)
+    assertTrue(field("Message", "Message").isEffectivelyEmpty())
+    assertTrue(field("message", "Message").isEffectivelyEmpty())
+    assertTrue(field("", null).isEffectivelyEmpty())
+    assertTrue(field("Message", null, showing = true).isEffectivelyEmpty())
+    assertFalse(field("Salut", "Message").isEffectivelyEmpty())
+    assertFalse(field("Message", null).isEffectivelyEmpty())
+    assertEquals("Bonjour", TextMerge.merge("Message", true, 7, 7, "Bonjour").text)
   }
 }

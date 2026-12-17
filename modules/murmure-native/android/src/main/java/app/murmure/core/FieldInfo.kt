@@ -12,8 +12,22 @@ data class FieldInfo(
   val text: String?,
   val isShowingHint: Boolean,
   val selectionStart: Int,
-  val selectionEnd: Int
+  val selectionEnd: Int,
+  /** Texte d'indication du champ (« Message » dans WhatsApp), ou sa description. */
+  val hint: String? = null
 )
+
+/**
+ * Vrai si le champ est en réalité vide : certaines apps (WhatsApp…) renvoient leur texte
+ * d'indication comme contenu sans signaler isShowingHintText.
+ */
+fun FieldInfo.isEffectivelyEmpty(): Boolean {
+  if (isShowingHint) return true
+  val t = text?.trim().orEmpty()
+  if (t.isEmpty()) return true
+  val h = hint?.trim().orEmpty()
+  return h.isNotEmpty() && t.equals(h, ignoreCase = true)
+}
 
 /** Valeurs d'android.text.InputType recopiées en dur pour les tests JVM. */
 internal object InputTypes {

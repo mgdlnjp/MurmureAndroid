@@ -19,7 +19,6 @@
   <string name="murmure_toast_transcription_failed">Transcription failed. If this happens often, try the Base model.</string>
   <string name="murmure_toast_protected_field">Protected field: nothing was inserted</string>
   <string name="murmure_toast_copied">Text copied — paste it with a long press</string>
-  <string name="murmure_live_listening">Listening…</string>
   <string name="murmure_toast_lang_pack">The offline speech pack is not installed yet: Android is downloading it. Try again in a minute.</string>
   <string name="murmure_toast_fast_failed">The fast engine failed (code %1$d). Try again, or pick Whisper in settings.</string>
   <string name="murmure_toast_fast_unavailable">The fast engine is not available on this phone: pick Automatic or Whisper in settings.</string>

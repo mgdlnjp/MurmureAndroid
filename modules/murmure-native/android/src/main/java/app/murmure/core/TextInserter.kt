@@ -26,7 +26,8 @@ fun fieldInfoOf(node: AccessibilityNodeInfo, withText: Boolean = false): FieldIn
     text = text,
     isShowingHint = showingHint,
     selectionStart = node.textSelectionStart,
-    selectionEnd = node.textSelectionEnd
+    selectionEnd = node.textSelectionEnd,
+    hint = if (withText) (node.hintText ?: node.contentDescription)?.toString() else null
   )
 }
 
@@ -73,7 +74,7 @@ object TextInserter {
   }
 
   private fun trySetText(node: AccessibilityNodeInfo, info: FieldInfo, text: String): SetTextVerdict {
-    val merged = TextMerge.merge(info.text, info.isShowingHint, info.selectionStart, info.selectionEnd, text)
+    val merged = TextMerge.merge(info.text, info.isEffectivelyEmpty(), info.selectionStart, info.selectionEnd, text)
     val args = Bundle().apply {
       putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, merged.text)
     }
