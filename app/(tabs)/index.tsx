@@ -6,16 +6,14 @@ import { StatusRow } from '@/src/components/StatusRow';
 import { strings } from '@/src/i18n';
 import { isReady } from '@/src/onboarding';
 import { spacing, useTheme } from '@/src/theme';
-import { useModels, usePermissionStatus, useSettings } from '@/src/useNativeState';
+import { useEngineReady, usePermissionStatus, useSettings } from '@/src/useNativeState';
 
 export default function HomeScreen() {
   const theme = useTheme();
   const [status] = usePermissionStatus();
-  const { models } = useModels();
   const [settings] = useSettings();
-  const selected = models.find((m) => m.id === settings.modelId);
-  const modelInstalled = selected?.installed ?? false;
-  const ready = isReady(status, modelInstalled);
+  const engine = useEngineReady();
+  const ready = isReady(status, engine.ready);
 
   return (
     <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.content}>
@@ -35,9 +33,9 @@ export default function HomeScreen() {
           value={status.microphone ? strings.home.granted : strings.home.denied}
         />
         <StatusRow
-          label={strings.home.model}
-          ok={modelInstalled}
-          value={modelInstalled ? strings.home.ready : strings.home.missing}
+          label={strings.home.engine}
+          ok={engine.ready}
+          value={engine.usesAndroid ? strings.home.engineAndroid : engine.modelInstalled ? strings.home.engineWhisper : strings.home.missing}
         />
         <StatusRow
           label={strings.home.bubble}
@@ -51,7 +49,7 @@ export default function HomeScreen() {
       ) : (
         <PrimaryButton title={strings.home.finishSetup} onPress={() => router.push('/onboarding')} />
       )}
-      {!modelInstalled ? (
+      {!engine.ready ? (
         <PrimaryButton title={strings.home.manageModel} variant="secondary" onPress={() => router.push('/model')} />
       ) : null}
 

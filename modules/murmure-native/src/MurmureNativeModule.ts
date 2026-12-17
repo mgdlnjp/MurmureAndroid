@@ -12,6 +12,7 @@ declare class MurmureNativeModule
   openAppDetailsSettings: MurmureNativeModuleType['openAppDetailsSettings'];
   getSettings: MurmureNativeModuleType['getSettings'];
   setSettings: MurmureNativeModuleType['setSettings'];
+  getEngineStatus: MurmureNativeModuleType['getEngineStatus'];
   getModels: MurmureNativeModuleType['getModels'];
   downloadModel: MurmureNativeModuleType['downloadModel'];
   cancelDownload: MurmureNativeModuleType['cancelDownload'];

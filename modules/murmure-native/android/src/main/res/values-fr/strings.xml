@@ -19,4 +19,8 @@
   <string name="murmure_toast_transcription_failed">La transcription a échoué. Si cela se répète, essaie le modèle Base.</string>
   <string name="murmure_toast_protected_field">Champ protégé : rien n\'a été inséré</string>
   <string name="murmure_toast_copied">Texte copié — colle-le avec un appui long</string>
+  <string name="murmure_live_listening">Je t\'écoute…</string>
+  <string name="murmure_toast_lang_pack">Le pack vocal hors ligne n\'est pas encore installé : Android le télécharge. Réessaie dans une minute.</string>
+  <string name="murmure_toast_fast_failed">Le moteur rapide a échoué (code %1$d). Réessaie, ou choisis Whisper dans les réglages.</string>
+  <string name="murmure_toast_fast_unavailable">Le moteur rapide n\'est pas disponible sur ce téléphone : choisis Automatique ou Whisper dans les réglages.</string>
 </resources>

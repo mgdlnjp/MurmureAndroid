@@ -34,6 +34,8 @@ class MurmureAccessibilityService : AccessibilityService() {
     private const val TAP_DEBOUNCE_MS = 300L
     private const val ERROR_DURATION_MS = 1500L
     private const val MIN_DURATION_SEC = 0.4
+    /** Durée maximale d'une dictée avec le moteur Android. */
+    private const val GOOGLE_MAX_MS = 5 * 60 * 1000L
   }
 
   private val handler = Handler(Looper.getMainLooper())
@@ -47,13 +49,21 @@ class MurmureAccessibilityService : AccessibilityService() {
   private var preloaded = false
   private var inForeground = false
   private val transcriptionGuard = TranscriptionGuard()
+  private var livePreview: LivePreview? = null
+  private var googleSession: GoogleLocalSession? = null
+  private var activeEngine: DictationEngine? = null
+  private var recordStartedAt = 0L
+  private val googleLimitRunnable = Runnable { if (state == BubbleState.RECORDING) stopAndTranscribe() }
 
   private val hideRunnable = Runnable { overlay?.hide() }
   private val errorResetRunnable = Runnable { setState(BubbleState.IDLE) }
 
   private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
     when (key) {
-      MurmurePrefs.KEY_MODEL_ID -> WhisperEngine.release()
+      MurmurePrefs.KEY_MODEL_ID, MurmurePrefs.KEY_ENGINE -> {
+        WhisperEngine.release()
+        preloaded = false
+      }
       MurmurePrefs.KEY_BUBBLE_ENABLED -> handler.post { recompute() }
     }
   }
@@ -67,6 +77,7 @@ class MurmureAccessibilityService : AccessibilityService() {
     transcriptionGuard.reopen()
     createNotificationChannel()
     overlay = BubbleOverlay(this, prefs, onTap = ::onBubbleTap, onLongPress = ::onBubbleLongPress)
+    livePreview = LivePreview(this)
     recorder = AudioRecorder(onLimitReached = { if (state == BubbleState.RECORDING) stopAndTranscribe() })
     MurmureNativeModule.notifyServiceStatusChanged()
     Log.i(TAG, "service connected")
@@ -111,6 +122,10 @@ class MurmureAccessibilityService : AccessibilityService() {
     transcriptionGuard.invalidate()
     handler.removeCallbacksAndMessages(null)
     recorder?.cancel()
+    googleSession?.cancel()
+    googleSession = null
+    activeEngine = null
+    livePreview?.hide()
     stopForegroundSafe()
     overlay?.hide()
     state = BubbleState.IDLE
@@ -126,6 +141,7 @@ class MurmureAccessibilityService : AccessibilityService() {
     cleanup()
     transcriptionGuard.shutdown()
     overlay = null
+    livePreview = null
     recorder = null
   }
 
@@ -176,7 +192,7 @@ class MurmureAccessibilityService : AccessibilityService() {
     val visible = BubbleVisibility.decide(
       VisibilityInput(
         bubbleEnabled = prefs.bubbleEnabled,
-        modelReady = isModelReady(),
+        modelReady = currentEngine() != null,
         keyguardLocked = keyguard,
         imeVisible = imeVisible,
         focused = focused,
@@ -190,7 +206,7 @@ class MurmureAccessibilityService : AccessibilityService() {
       val wasShown = bubble.isShown
       bubble.show()
       if (!busy && (!wasShown || imeTop != null)) bubble.placeAboveKeyboard(imeTop)
-      if (!preloaded && isModelReady()) {
+      if (!preloaded && currentEngine() == DictationEngine.WHISPER) {
         preloaded = true
         WhisperEngine.preload(this)
       }
@@ -205,6 +221,10 @@ class MurmureAccessibilityService : AccessibilityService() {
     return ModelManager.isInstalled(this, spec)
   }
 
+  /** Moteur utilisé pour la prochaine dictée : le plus rapide disponible en mode automatique. */
+  private fun currentEngine(): DictationEngine? =
+    SegmentText.choose(prefs.engine, GoogleLocalEngine.isAvailable(this), isModelReady())
+
   // endregion
 
   // region Machine d'états
@@ -215,8 +235,9 @@ class MurmureAccessibilityService : AccessibilityService() {
     if (newState == BubbleState.IDLE) recompute()
   }
 
+  /** [messageRes] = 0 : bulle en erreur sans message (déjà affiché). */
   private fun showError(messageRes: Int) {
-    toast(messageRes)
+    if (messageRes != 0) toast(messageRes)
     handler.removeCallbacks(errorResetRunnable)
     state = BubbleState.ERROR
     overlay?.setState(BubbleState.ERROR)
@@ -237,6 +258,10 @@ class MurmureAccessibilityService : AccessibilityService() {
   private fun onBubbleLongPress() {
     if (state != BubbleState.RECORDING) return
     recorder?.cancel()
+    googleSession?.cancel()
+    googleSession = null
+    handler.removeCallbacks(googleLimitRunnable)
+    livePreview?.hide()
     stopForegroundSafe()
     toast(R.string.murmure_toast_cancelled)
     setState(BubbleState.IDLE)
@@ -244,8 +269,9 @@ class MurmureAccessibilityService : AccessibilityService() {
 
   private fun startRecording() {
     handler.removeCallbacks(errorResetRunnable)
-    if (!isModelReady()) {
-      toast(R.string.murmure_toast_model_missing)
+    val engine = currentEngine()
+    if (engine == null) {
+      toast(if (prefs.engine == "google") R.string.murmure_toast_fast_unavailable else R.string.murmure_toast_model_missing)
       openApp("model")
       return
     }
@@ -255,8 +281,15 @@ class MurmureAccessibilityService : AccessibilityService() {
       return
     }
     startForegroundSafe()
+    if (engine == DictationEngine.GOOGLE_LOCAL && startGoogle()) return
+    startWhisperRecording()
+  }
+
+  private fun startWhisperRecording() {
+    activeEngine = DictationEngine.WHISPER
     val started = recorder?.start() == true
     if (!started) {
+      activeEngine = null
       stopForegroundSafe()
       showError(R.string.murmure_toast_mic_failed)
       return
@@ -265,7 +298,80 @@ class MurmureAccessibilityService : AccessibilityService() {
     setState(BubbleState.RECORDING)
   }
 
+  // region Moteur Android (sur l'appareil)
+
+  private fun startGoogle(): Boolean {
+    val session = GoogleLocalSession(
+      this,
+      SegmentText.languageTag(prefs.language, java.util.Locale.getDefault().language),
+      googleListener
+    )
+    if (!session.start()) return false
+    googleSession = session
+    activeEngine = DictationEngine.GOOGLE_LOCAL
+    recordStartedAt = SystemClock.elapsedRealtime()
+    handler.postDelayed(googleLimitRunnable, GOOGLE_MAX_MS)
+    overlay?.haptic()
+    setState(BubbleState.RECORDING)
+    showLive("")
+    return true
+  }
+
+  private fun showLive(text: String) {
+    val bubble = overlay ?: return
+    livePreview?.show(text, getString(R.string.murmure_live_listening), bubble.positionY, bubble.size)
+  }
+
+  private val googleListener = object : GoogleLocalSession.Listener {
+    override fun onLiveText(text: String) {
+      if (activeEngine == DictationEngine.GOOGLE_LOCAL) showLive(text)
+    }
+
+    override fun onFinished(text: String) {
+      if (activeEngine != DictationEngine.GOOGLE_LOCAL) return
+      googleSession = null
+      activeEngine = null
+      handler.removeCallbacks(googleLimitRunnable)
+      livePreview?.hide()
+      stopForegroundSafe()
+      val duration = (SystemClock.elapsedRealtime() - recordStartedAt) / 1000.0
+      val language = if (prefs.language == "auto") null else prefs.language
+      onTranscribed(Transcription(text, language, "android-local"), duration, targetNode, targetPackage)
+    }
+
+    override fun onFailed(errorCode: Int) {
+      if (activeEngine != DictationEngine.GOOGLE_LOCAL) return
+      googleSession = null
+      activeEngine = null
+      handler.removeCallbacks(googleLimitRunnable)
+      livePreview?.hide()
+      // En mode automatique, Whisper prend le relais s'il est installé (le micro reste actif).
+      if (prefs.engine == "auto" && isModelReady()) {
+        startWhisperRecording()
+        return
+      }
+      stopForegroundSafe()
+      if (errorCode in GoogleLocalSession.LANGUAGE_ERRORS) {
+        toast(R.string.murmure_toast_lang_pack)
+        showError(0)
+      } else {
+        toastText(getString(R.string.murmure_toast_fast_failed, errorCode))
+        showError(0)
+      }
+    }
+  }
+
+  // endregion
+
   private fun stopAndTranscribe() {
+    if (activeEngine == DictationEngine.GOOGLE_LOCAL) {
+      handler.removeCallbacks(googleLimitRunnable)
+      overlay?.haptic()
+      setState(BubbleState.TRANSCRIBING)
+      googleSession?.stop()
+      return
+    }
+    activeEngine = null
     val samples = recorder?.stop() ?: FloatArray(0)
     stopForegroundSafe()
     val duration = AudioUtils.durationSec(samples.size)
@@ -384,5 +490,9 @@ class MurmureAccessibilityService : AccessibilityService() {
 
   private fun toast(resId: Int) {
     Toast.makeText(this, resId, Toast.LENGTH_LONG).show()
+  }
+
+  private fun toastText(text: String) {
+    Toast.makeText(this, text, Toast.LENGTH_LONG).show()
   }
 }

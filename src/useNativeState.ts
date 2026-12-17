@@ -80,3 +80,18 @@ export function useHistory(): [HistoryItem[], () => void] {
   }, [refresh]);
   return [items, refresh];
 }
+
+/**
+ * Moteur prêt pour la prochaine dictée : le moteur Android local (si disponible et autorisé par le réglage)
+ * ou le modèle Whisper sélectionné.
+ */
+export function useEngineReady(): { ready: boolean; androidLocal: boolean; usesAndroid: boolean; modelInstalled: boolean } {
+  const { models } = useModels();
+  const [settings] = useSettings();
+  const [androidLocal, setAndroidLocal] = useState<boolean>(() => MurmureNative.getEngineStatus().androidLocal);
+  const refresh = useCallback(() => setAndroidLocal(MurmureNative.getEngineStatus().androidLocal), []);
+  useOnAppActive(refresh);
+  const modelInstalled = models.find((m) => m.id === settings.modelId)?.installed ?? false;
+  const usesAndroid = androidLocal && settings.engine !== 'whisper';
+  return { ready: usesAndroid || modelInstalled, androidLocal, usesAndroid, modelInstalled };
+}

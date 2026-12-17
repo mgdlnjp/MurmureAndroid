@@ -35,6 +35,9 @@ export const strings = {
     status: L('État', 'Status'),
     service: L("Service d'accessibilité", 'Accessibility service'),
     model: L('Modèle Whisper', 'Whisper model'),
+    engine: L('Moteur vocal', 'Speech engine'),
+    engineAndroid: L('Rapide (téléphone)', 'Fast (phone)'),
+    engineWhisper: L('Whisper', 'Whisper'),
     microphone: L('Micro', 'Microphone'),
     bubble: L('Bulle', 'Bubble'),
     enabled: L('Activée', 'On'),
@@ -89,6 +92,18 @@ export const strings = {
     languageHint: L(
       'Une langue fixe est plus rapide (pas de détection). Murmure ne traduit jamais.',
       'A fixed language is faster (no detection). Murmure never translates.'
+    ),
+    engine: L('Moteur vocal', 'Speech engine'),
+    engineAuto: L('Auto', 'Auto'),
+    engineAndroid: L('Rapide', 'Fast'),
+    engineWhisper: L('Whisper', 'Whisper'),
+    engineHint: L(
+      'Auto prend toujours le plus rapide : le moteur vocal du téléphone, sur l’appareil (texte en direct), sinon Whisper. Rien n’est envoyé en ligne.',
+      'Auto always picks the fastest: the phone’s own speech engine, on the device (live text), otherwise Whisper. Nothing is sent online.'
+    ),
+    engineUnavailable: L(
+      'Le moteur rapide n’est pas disponible sur ce téléphone (Android 12+ et pack vocal hors ligne requis) : Whisper sera utilisé.',
+      'The fast engine is not available on this phone (Android 12+ and an offline speech pack required): Whisper will be used.'
     ),
     model: L('Modèle', 'Model'),
     permissions: L('Autorisations', 'Permissions'),

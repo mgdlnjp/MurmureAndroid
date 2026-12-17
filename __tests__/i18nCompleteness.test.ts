@@ -53,7 +53,7 @@ describe('i18n — complétude FR/EN', () => {
   });
 
   it('les traductions diffèrent (sauf noms propres / identiques par nature)', () => {
-    const allowedSame = new Set(['appName', 'settings.languageAuto', 'onboarding.notifTitle', 'settings.version']);
+    const allowedSame = new Set(['appName', 'settings.languageAuto', 'onboarding.notifTitle', 'settings.version', 'settings.engineAuto', 'settings.engineWhisper', 'home.engineWhisper']);
     const same = Object.keys(fr).filter(
       (k) => typeof fr[k] === 'string' && fr[k] === en[k] && !allowedSame.has(k)
     );

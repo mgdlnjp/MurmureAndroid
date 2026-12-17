@@ -26,10 +26,19 @@ export type ModelInfo = {
 
 export type DictationLanguage = 'auto' | 'fr' | 'en';
 
+/** auto : le plus rapide disponible ; android : moteur vocal du téléphone, sur l'appareil ; whisper : Whisper local. */
+export type DictationEngineSetting = 'auto' | 'google' | 'whisper';
+
+export type EngineStatus = {
+  /** Reconnaissance vocale Android sur l'appareil disponible (Android 12+). */
+  androidLocal: boolean;
+};
+
 export type Settings = {
   bubbleEnabled: boolean;
   modelId: ModelId;
   language: DictationLanguage;
+  engine: DictationEngineSetting;
   onboardingDone: boolean;
 };
 
@@ -67,6 +76,7 @@ export interface MurmureNativeModuleType {
   openAppDetailsSettings(): void;
   getSettings(): Settings;
   setSettings(patch: Partial<Settings>): Settings;
+  getEngineStatus(): EngineStatus;
   getModels(): ModelInfo[];
   downloadModel(id: ModelId): Promise<void>;
   cancelDownload(id: ModelId): void;

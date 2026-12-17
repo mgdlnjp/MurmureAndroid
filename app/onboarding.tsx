@@ -10,14 +10,13 @@ import { StepCard } from '@/src/components/StepCard';
 import { strings } from '@/src/i18n';
 import { nextOnboardingStep, ONBOARDING_STEPS, SKIPPABLE_STEPS, type StepId } from '@/src/onboarding';
 import { spacing, useTheme } from '@/src/theme';
-import { useModels, usePermissionStatus, useSettings } from '@/src/useNativeState';
+import { useEngineReady, usePermissionStatus, useSettings } from '@/src/useNativeState';
 
 const t = strings.onboarding;
 
 export default function OnboardingScreen() {
   const theme = useTheme();
   const [status, refreshStatus] = usePermissionStatus();
-  const { models } = useModels();
   const [settings, setSettings] = useSettings();
   const [seenWelcome, setSeenWelcome] = useState(settings.onboardingDone);
   const [skipped, setSkipped] = useState<Set<StepId>>(new Set());
@@ -25,8 +24,8 @@ export default function OnboardingScreen() {
   const [forceRestricted, setForceRestricted] = useState(false);
   const [micDenied, setMicDenied] = useState(false);
 
-  const modelInstalled = models.find((m) => m.id === settings.modelId)?.installed ?? false;
-  const computed = nextOnboardingStep(status, modelInstalled, seenWelcome, skipped);
+  const engine = useEngineReady();
+  const computed = nextOnboardingStep(status, engine.ready, seenWelcome, skipped);
   const step: StepId = forceRestricted && computed === 'accessibility' ? 'restricted' : computed;
   const index = ONBOARDING_STEPS.indexOf(step) + 1;
 

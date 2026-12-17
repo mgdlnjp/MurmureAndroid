@@ -90,6 +90,10 @@ class BubbleOverlay(
 
   val isShown: Boolean get() = attached
 
+  /** Position verticale et taille de la bulle (pour placer l'aperçu en direct). */
+  val positionY: Int get() = params.y
+  val size: Int get() = sizePx
+
   fun show() {
     if (attached) return
     clampToScreen()

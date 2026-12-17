@@ -51,6 +51,7 @@ class MurmureNativeModule : Module() {
     "bubbleEnabled" to prefs.bubbleEnabled,
     "modelId" to prefs.modelId,
     "language" to prefs.language,
+    "engine" to prefs.engine,
     "onboardingDone" to prefs.onboardingDone
   )
 
@@ -123,10 +124,15 @@ class MurmureNativeModule : Module() {
         }
       }
       (patch["language"] as? String)?.let { if (it in MurmurePrefs.LANGUAGES) prefs.language = it }
+      (patch["engine"] as? String)?.let { if (it in MurmurePrefs.ENGINES) prefs.engine = it }
       (patch["onboardingDone"] as? Boolean)?.let { prefs.onboardingDone = it }
       val result = settingsMap(prefs)
       safeSend(EVENT_SETTINGS_CHANGED, result)
       result
+    }
+
+    Function("getEngineStatus") {
+      mapOf("androidLocal" to GoogleLocalEngine.isAvailable(context))
     }
 
     Function("getModels") {

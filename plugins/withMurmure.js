@@ -72,10 +72,21 @@ function disableBackup(androidManifest) {
   app.$['android:dataExtractionRules'] = DATA_EXTRACTION_RULES;
 }
 
+/** Android 11+ : rend visible le service de reconnaissance vocale du téléphone. */
+function addSpeechQuery(manifest) {
+  const action = 'android.speech.RecognitionService';
+  if (!Array.isArray(manifest.queries)) manifest.queries = [];
+  const exists = manifest.queries.some((q) =>
+    (q.intent || []).some((i) => (i.action || []).some((a) => a.$ && a.$['android:name'] === action))
+  );
+  if (!exists) manifest.queries.push({ intent: [{ action: [{ $: { 'android:name': action } }] }] });
+}
+
 function withMurmureManifest(config) {
   return withAndroidManifest(config, (cfg) => {
     const manifest = cfg.modResults.manifest;
     addPermissions(manifest);
+    addSpeechQuery(manifest);
     addAccessibilityService(cfg.modResults);
     disableBackup(cfg.modResults);
     return cfg;

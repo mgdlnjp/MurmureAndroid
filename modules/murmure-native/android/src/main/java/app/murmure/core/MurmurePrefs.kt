@@ -19,6 +19,11 @@ class MurmurePrefs(context: Context) {
     get() = prefs.getString(KEY_LANGUAGE, null)?.takeIf { it in LANGUAGES } ?: "auto"
     set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
+  /** Moteur : "auto" (le plus rapide disponible), "google" (Android, sur l'appareil) ou "whisper". */
+  var engine: String
+    get() = prefs.getString(KEY_ENGINE, null)?.takeIf { it in ENGINES } ?: "auto"
+    set(value) = prefs.edit().putString(KEY_ENGINE, value).apply()
+
   var onboardingDone: Boolean
     get() = prefs.getBoolean(KEY_ONBOARDING_DONE, false)
     set(value) = prefs.edit().putBoolean(KEY_ONBOARDING_DONE, value).apply()
@@ -45,9 +50,11 @@ class MurmurePrefs(context: Context) {
     const val KEY_BUBBLE_ENABLED = "bubble_enabled"
     const val KEY_MODEL_ID = "model_id"
     const val KEY_LANGUAGE = "language"
+    const val KEY_ENGINE = "engine"
     const val KEY_ONBOARDING_DONE = "onboarding_done"
     const val KEY_BUBBLE_X = "bubble_x"
     const val KEY_BUBBLE_Y = "bubble_y"
     val LANGUAGES = setOf("auto", "fr", "en")
+    val ENGINES = setOf("auto", "google", "whisper")
   }
 }
