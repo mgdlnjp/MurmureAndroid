@@ -1,10 +1,11 @@
 // Pont JNI entre WhisperBridge.kt et whisper.cpp.
-// Aucun état global mutable : tout est porté par MurmureContext (handle Java = pointeur).
+// État porté par MurmureContext (handle Java = pointeur), sauf le drapeau d'arrêt gAbort.
 // Le texte transcrit n'est jamais journalisé.
 
 #include <jni.h>
 #include <android/log.h>
 
+#include <atomic>
 #include <string>
 #include <vector>
 
@@ -15,6 +16,13 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
 namespace {
+
+// Seul état global : la demande d'arrêt venue de la bulle (lue par whisper pendant le calcul).
+std::atomic<bool> gAbort{false};
+
+bool abortRequested(void * /* user_data */) {
+    return gAbort.load();
+}
 
 struct MurmureContext {
     whisper_context *ctx = nullptr;
@@ -120,6 +128,10 @@ Java_app_murmure_core_WhisperBridge_nativeTranscribe(JNIEnv *env, jobject /* thi
     if (lang != "fr" && lang != "en") {
         lang = "fr";
     }
+    if (gAbort.load()) {
+        throwRuntime(env, "aborted");
+        return nullptr;
+    }
 
     whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
     params.language = lang.c_str();
@@ -132,6 +144,8 @@ Java_app_murmure_core_WhisperBridge_nativeTranscribe(JNIEnv *env, jobject /* thi
     params.no_timestamps = true;
     params.single_segment = false;
     params.n_threads = threads;
+    params.abort_callback = abortRequested;
+    params.abort_callback_user_data = nullptr;
 
     if (whisper_full(wrapper->ctx, params, pcm.data(), static_cast<int>(n)) != 0) {
         throwRuntime(env, "whisper_full failed");
@@ -147,6 +161,11 @@ Java_app_murmure_core_WhisperBridge_nativeTranscribe(JNIEnv *env, jobject /* thi
         if (segment != nullptr) text += segment;
     }
     return utf8ToJString(env, text);
+}
+
+JNIEXPORT void JNICALL
+Java_app_murmure_core_WhisperBridge_nativeSetAbort(JNIEnv * /* env */, jobject /* thiz */, jboolean abort) {
+    gAbort.store(abort == JNI_TRUE);
 }
 
 JNIEXPORT jstring JNICALL

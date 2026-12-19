@@ -15,6 +15,9 @@ object WhisperBridge {
   /** Langue utilisée par le dernier nativeTranscribe ("" si inconnue). */
   external fun nativeLastLanguage(ctx: Long): String
 
+  /** Demande (true) ou lève (false) l'arrêt de la transcription en cours. Appelable depuis n'importe quel thread. */
+  external fun nativeSetAbort(abort: Boolean)
+
   external fun nativeFree(ctx: Long)
 
   external fun nativeSystemInfo(): String

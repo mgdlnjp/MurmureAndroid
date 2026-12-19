@@ -61,7 +61,8 @@ class BubbleOverlay(
     isIndeterminate = true
     indeterminateTintList = ColorStateList.valueOf(Color.WHITE)
     visibility = View.GONE
-    val pad = (7 * density).roundToInt()
+    // Anneau fin autour du carré stop, qui reste touchable pendant le chargement.
+    val pad = (3 * density).roundToInt()
     setPadding(pad, pad, pad, pad)
   }
   private val disc = FrameLayout(context).apply {
@@ -70,8 +71,8 @@ class BubbleOverlay(
     elevation = 3 * density
     // Ordre d'empilement : l'onde, puis le carré stop (ou le micro) par-dessus.
     addView(wave, FrameLayout.LayoutParams(discPx, discPx))
-    addView(icon, FrameLayout.LayoutParams(discPx, discPx))
     addView(spinner, FrameLayout.LayoutParams(discPx, discPx))
+    addView(icon, FrameLayout.LayoutParams(discPx, discPx))
   }
   private val root = FrameLayout(context).apply {
     clipChildren = false
@@ -145,8 +146,9 @@ class BubbleOverlay(
         wave.start()
       }
       BubbleState.TRANSCRIBING -> {
-        disc.backgroundTintList = ColorStateList.valueOf(COLOR_ACCENT)
-        icon.visibility = View.GONE
+        disc.backgroundTintList = ColorStateList.valueOf(COLOR_RECORDING)
+        icon.setImageResource(R.drawable.murmure_bubble_stop)
+        icon.visibility = View.VISIBLE
         spinner.visibility = View.VISIBLE
         root.contentDescription = context.getString(R.string.murmure_bubble_transcribing)
       }

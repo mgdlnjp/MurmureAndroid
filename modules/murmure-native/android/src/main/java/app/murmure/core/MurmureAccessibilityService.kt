@@ -247,11 +247,32 @@ class MurmureAccessibilityService : AccessibilityService() {
     when (state) {
       BubbleState.IDLE, BubbleState.ERROR -> startRecording()
       BubbleState.RECORDING -> stopAndTranscribe()
-      BubbleState.TRANSCRIBING -> Unit
+      BubbleState.TRANSCRIBING -> cancelTranscription()
     }
   }
 
+  /** Carré stop pendant le chargement / la transcription : on abandonne, rien n'est inséré. */
+  private fun cancelTranscription() {
+    if (state != BubbleState.TRANSCRIBING) return
+    transcriptionGuard.invalidate()
+    if (activeEngine == DictationEngine.GOOGLE_LOCAL) {
+      googleSession?.cancel()
+      googleSession = null
+      activeEngine = null
+      stopForegroundSafe()
+    } else {
+      WhisperEngine.cancelAll()
+    }
+    overlay?.haptic()
+    toast(R.string.murmure_toast_cancelled)
+    setState(BubbleState.IDLE)
+  }
+
   private fun onBubbleLongPress() {
+    if (state == BubbleState.TRANSCRIBING) {
+      cancelTranscription()
+      return
+    }
     if (state != BubbleState.RECORDING) return
     recorder?.cancel()
     googleSession?.cancel()

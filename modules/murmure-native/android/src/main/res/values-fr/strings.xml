@@ -5,7 +5,7 @@
   <string name="murmure_accessibility_description">Murmini utilise ce service uniquement pour détecter qu\'un champ de texte est actif, afin d\'afficher sa bulle de dictée flottante, et pour insérer dans ce champ le texte que tu as dicté. Les champs mot de passe et sensibles sont ignorés. Rien de ce qui est lu à l\'écran n\'est stocké ni envoyé : la transcription se fait entièrement sur ton téléphone.</string>
   <string name="murmure_bubble_start">Murmini : touche pour dicter</string>
   <string name="murmure_bubble_stop">Murmini : touche pour arrêter, appui long pour annuler</string>
-  <string name="murmure_bubble_transcribing">Murmini : transcription…</string>
+  <string name="murmure_bubble_transcribing">Murmini : transcription… touche pour annuler</string>
   <string name="murmure_bubble_error">Murmini : erreur</string>
   <string name="murmure_notification_channel">Dictée</string>
   <string name="murmure_notification_title">Murmini écoute…</string>

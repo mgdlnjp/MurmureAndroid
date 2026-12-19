@@ -7,10 +7,13 @@ import android.util.Log
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 
 data class Transcription(val raw: String, val language: String?, val modelId: String)
 
 class ModelNotInstalledException : IllegalStateException("model not installed")
+
+class TranscriptionCancelledException : IllegalStateException("cancelled")
 
 /** Singleton : chargement paresseux du modèle et file de transcription mono-thread. */
 object WhisperEngine {
@@ -22,6 +25,10 @@ object WhisperEngine {
   private val mainHandler = Handler(Looper.getMainLooper())
   private val pending = AtomicInteger(0)
   private val lock = Any()
+
+  private val nextTaskId = AtomicLong(0)
+  /** Les transcriptions dont l'identifiant est ≤ cette valeur ont été annulées. */
+  @Volatile private var cancelledUpTo = 0L
 
   private var ctx: Long = 0L
   private var loadedModelId: String? = null
@@ -68,20 +75,43 @@ object WhisperEngine {
   fun transcribe(context: Context, samples: FloatArray, language: String, callback: (Result<Transcription>) -> Unit) {
     val app = context.applicationContext
     pending.incrementAndGet()
+    val taskId = nextTaskId.incrementAndGet()
     executor.execute {
       val result = runCatching {
         synchronized(lock) {
+          if (taskId <= cancelledUpTo) throw TranscriptionCancelledException()
           if (!ensureLoaded(app)) throw ModelNotInstalledException()
+          // Ordre important : lever le drapeau, puis vérifier l'annulation. Une annulation
+          // arrivée après ce point relève le drapeau et whisper s'arrête en cours de route.
+          safeSetAbort(false)
+          if (taskId <= cancelledUpTo) throw TranscriptionCancelledException()
           val raw = WhisperBridge.nativeTranscribe(ctx, samples, language, nThreads)
           val lang = WhisperBridge.nativeLastLanguage(ctx).takeIf { it == "fr" || it == "en" }
           Transcription(raw, lang, loadedModelId ?: "")
         }
       }
-      result.exceptionOrNull()?.let { Log.e(TAG, "transcription failed: ${it.javaClass.simpleName}") }
+      result.exceptionOrNull()?.takeIf { it !is TranscriptionCancelledException && taskId > cancelledUpTo }?.let { Log.e(TAG, "transcription failed: ${it.javaClass.simpleName}") }
       mainHandler.post {
         pending.decrementAndGet()
         callback(result)
       }
+    }
+  }
+
+  /**
+   * Annule toutes les transcriptions en file ou en cours (bouton stop pendant le chargement).
+   * Le chargement du modèle lui-même ne s'interrompt pas, mais la transcription qui suit est sautée.
+   */
+  fun cancelAll() {
+    cancelledUpTo = nextTaskId.get()
+    safeSetAbort(true)
+  }
+
+  private fun safeSetAbort(abort: Boolean) {
+    try {
+      WhisperBridge.nativeSetAbort(abort)
+    } catch (e: Throwable) {
+      Log.w(TAG, "abort flag failed: ${e.javaClass.simpleName}")
     }
   }
 

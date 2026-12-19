@@ -5,7 +5,7 @@
   <string name="murmure_accessibility_description">Murmini uses this service only to detect when a text field is active, in order to show its floating dictation bubble, and to insert the text you dictated into that field. Password and sensitive fields are ignored. Nothing read on screen is stored or sent anywhere: transcription happens entirely on your phone.</string>
   <string name="murmure_bubble_start">Murmini: tap to dictate</string>
   <string name="murmure_bubble_stop">Murmini: tap to stop, long press to cancel</string>
-  <string name="murmure_bubble_transcribing">Murmini: transcribing…</string>
+  <string name="murmure_bubble_transcribing">Murmini: transcribing… tap to cancel</string>
   <string name="murmure_bubble_error">Murmini: error</string>
   <string name="murmure_notification_channel">Dictation</string>
   <string name="murmure_notification_title">Murmini is listening…</string>
