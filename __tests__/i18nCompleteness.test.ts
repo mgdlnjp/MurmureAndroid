@@ -48,8 +48,8 @@ describe('i18n — complétude FR/EN', () => {
   });
 
   it('slogan dans les deux langues', () => {
-    expect(fr.tagline).toBe('Tu parles. Murmure écrit.');
-    expect(en.tagline).toBe('You speak. Murmure writes.');
+    expect(fr.tagline).toBe('Tu parles. Murmini écrit.');
+    expect(en.tagline).toBe('You speak. Murmini writes.');
   });
 
   it('les traductions diffèrent (sauf noms propres / identiques par nature)', () => {

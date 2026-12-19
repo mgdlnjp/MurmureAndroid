@@ -1,6 +1,8 @@
-# Murmure Android
+# Murmini
 
-**Tu parles. Murmure écrit.** — *You speak. Murmure writes.*
+**Tu parles. Murmini écrit.** — *You speak. Murmini writes.*
+
+Murmini est la petite sœur mobile (Android, puis iOS) de [Murmure](https://github.com/mgdlnjp/murmure), l’app de dictée pour Mac et Windows.
 
 Dictée vocale Whisper 100 % locale pour Android, avec une bulle flottante qui insère le texte dans le champ actif.
 

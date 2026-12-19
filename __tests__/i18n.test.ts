@@ -20,7 +20,7 @@ describe('L', () => {
   it('picks French with a French phone (mocked locale)', () => {
     expect(isFrench).toBe(true);
     expect(L('Bonjour', 'Hello')).toBe('Bonjour');
-    expect(strings.tagline).toBe('Tu parles. Murmure écrit.');
+    expect(strings.tagline).toBe('Tu parles. Murmini écrit.');
   });
 
   it('picks English with an English phone', () => {
@@ -30,6 +30,6 @@ describe('L', () => {
     const i18n = require('../src/i18n') as typeof import('@/src/i18n');
     expect(i18n.isFrench).toBe(false);
     expect(i18n.L('Bonjour', 'Hello')).toBe('Hello');
-    expect(i18n.strings.tagline).toBe('You speak. Murmure writes.');
+    expect(i18n.strings.tagline).toBe('You speak. Murmini writes.');
   });
 });

@@ -1,7 +1,7 @@
 import type { ExpoConfig } from 'expo/config';
 
 const config: ExpoConfig = {
-  name: 'Murmure',
+  name: 'Murmini',
   slug: 'murmure-android',
   scheme: 'murmure',
   version: '0.1.1',

@@ -24,8 +24,8 @@ export function L(fr: string, en: string): string {
 
 /** Chaînes UI centralisées (FR / EN). */
 export const strings = {
-  appName: 'Murmure',
-  tagline: L('Tu parles. Murmure écrit.', 'You speak. Murmure writes.'),
+  appName: 'Murmini',
+  tagline: L('Tu parles. Murmini écrit.', 'You speak. Murmini writes.'),
   tabs: {
     home: L('Accueil', 'Home'),
     history: L('Historique', 'History'),
@@ -90,8 +90,8 @@ export const strings = {
     languageFr: L('Français', 'French'),
     languageEn: L('Anglais', 'English'),
     languageHint: L(
-      'Une langue fixe est plus rapide (pas de détection). Murmure ne traduit jamais.',
-      'A fixed language is faster (no detection). Murmure never translates.'
+      'Une langue fixe est plus rapide (pas de détection). Murmini ne traduit jamais.',
+      'A fixed language is faster (no detection). Murmini never translates.'
     ),
     engine: L('Moteur vocal', 'Speech engine'),
     engineAuto: L('Auto', 'Auto'),
@@ -109,8 +109,8 @@ export const strings = {
     permissions: L('Autorisations', 'Permissions'),
     about: L('À propos', 'About'),
     aboutText: L(
-      'Murmure transcrit ta voix avec Whisper (whisper.cpp), entièrement sur ton téléphone. Aucune donnée ne quitte l’appareil : la seule connexion sert à télécharger le modèle.',
-      'Murmure transcribes your voice with Whisper (whisper.cpp), entirely on your phone. No data leaves the device: the only connection is used to download the model.'
+      'Murmini transcrit ta voix avec Whisper (whisper.cpp), entièrement sur ton téléphone. Aucune donnée ne quitte l’appareil : la seule connexion sert à télécharger le modèle.',
+      'Murmini transcribes your voice with Whisper (whisper.cpp), entirely on your phone. No data leaves the device: the only connection is used to download the model.'
     ),
     version: L('Version', 'Version'),
   },
@@ -148,22 +148,22 @@ export const strings = {
     next: L('Continuer', 'Continue'),
     skip: L('Passer', 'Skip'),
     stepOf: (i: number, n: number) => L(`Étape ${i} sur ${n}`, `Step ${i} of ${n}`),
-    welcomeTitle: L('Bienvenue dans Murmure', 'Welcome to Murmure'),
+    welcomeTitle: L('Bienvenue dans Murmini', 'Welcome to Murmini'),
     welcomeBody: L(
       'Une bulle apparaît quand tu écris dans n’importe quelle app. Touche-la, parle : le texte s’insère tout seul. Tout est transcrit sur ton téléphone.',
       'A bubble appears whenever you type in any app. Tap it, speak: the text is inserted for you. Everything is transcribed on your phone.'
     ),
     start: L('Commencer', 'Get started'),
     micTitle: L('Micro', 'Microphone'),
-    micBody: L('Murmure a besoin du micro pour entendre ta dictée. L’audio n’est jamais enregistré sur le disque ni envoyé.', 'Murmure needs the microphone to hear your dictation. Audio is never saved to disk or sent anywhere.'),
+    micBody: L('Murmini a besoin du micro pour entendre ta dictée. L’audio n’est jamais enregistré sur le disque ni envoyé.', 'Murmini needs the microphone to hear your dictation. Audio is never saved to disk or sent anywhere.'),
     micButton: L('Autoriser le micro', 'Allow microphone'),
     micDenied: L('Autorisation refusée : active-la dans les paramètres de l’app.', 'Permission denied: enable it in the app settings.'),
     openAppSettings: L('Ouvrir les paramètres de l’app', 'Open app settings'),
     notifTitle: L('Notifications', 'Notifications'),
-    notifBody: L('Une notification discrète « Murmure écoute… » s’affiche pendant l’enregistrement.', 'A discreet “Murmure is listening…” notification is shown while recording.'),
+    notifBody: L('Une notification discrète « Murmini écoute… » s’affiche pendant l’enregistrement.', 'A discreet “Murmini is listening…” notification is shown while recording.'),
     notifButton: L('Autoriser les notifications', 'Allow notifications'),
     overlayTitle: L('Affichage par-dessus les autres apps', 'Display over other apps'),
-    overlayBody: L('Recommandé : aide Android à laisser Murmure utiliser le micro depuis les autres apps.', 'Recommended: helps Android let Murmure use the microphone from other apps.'),
+    overlayBody: L('Recommandé : aide Android à laisser Murmini utiliser le micro depuis les autres apps.', 'Recommended: helps Android let Murmini use the microphone from other apps.'),
     overlayButton: L('Ouvrir le réglage', 'Open setting'),
     restrictedTitle: L('Paramètres restreints', 'Restricted settings'),
     restrictedBody: L(
@@ -177,17 +177,17 @@ export const strings = {
     restrictedButton: L("Ouvrir Infos sur l'appli", 'Open App info'),
     a11yTitle: L("Service d'accessibilité", 'Accessibility service'),
     a11yBody: L(
-      'Murmure s’en sert uniquement pour savoir qu’un champ de texte est actif (afficher la bulle) et y insérer ta dictée. Les champs mot de passe sont ignorés ; rien n’est stocké ni envoyé.',
-      'Murmure only uses it to know when a text field is active (to show the bubble) and to insert your dictation. Password fields are ignored; nothing is stored or sent.'
+      'Murmini s’en sert uniquement pour savoir qu’un champ de texte est actif (afficher la bulle) et y insérer ta dictée. Les champs mot de passe sont ignorés ; rien n’est stocké ni envoyé.',
+      'Murmini only uses it to know when a text field is active (to show the bubble) and to insert your dictation. Password fields are ignored; nothing is stored or sent.'
     ),
-    a11yPath: L('Dans la liste : Applications téléchargées › Murmure › activer.', 'In the list: Downloaded apps › Murmure › turn on.'),
+    a11yPath: L('Dans la liste : Applications téléchargées › Murmini › activer.', 'In the list: Downloaded apps › Murmini › turn on.'),
     a11yButton: L("Ouvrir les réglages d'accessibilité", 'Open accessibility settings'),
     a11yGreyed: L('Le bouton est grisé ?', 'Switch greyed out?'),
     modelTitle: L('Modèle de transcription', 'Transcription model'),
     doneTitle: L('C’est prêt !', 'All set!'),
     doneBody: L(
-      'Ouvre une app, touche un champ de texte : la bulle orange apparaît. Tu parles, Murmure écrit.',
-      'Open an app, tap a text field: the orange bubble appears. You speak, Murmure writes.'
+      'Ouvre une app, touche un champ de texte : la bulle orange apparaît. Tu parles, Murmini écrit.',
+      'Open an app, tap a text field: the orange bubble appears. You speak, Murmini writes.'
     ),
     finish: L('Terminer', 'Finish'),
   },
