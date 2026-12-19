@@ -63,7 +63,8 @@ class SegmentTextTest {
     assertTrue(field("", null).isEffectivelyEmpty())
     assertTrue(field("Message", null, showing = true).isEffectivelyEmpty())
     assertFalse(field("Salut", "Message").isEffectivelyEmpty())
-    assertFalse(field("Message", null).isEffectivelyEmpty())
+    // WhatsApp ne déclare pas toujours son indication : « Message » seul est reconnu quand même.
+    assertTrue(field("Message", null).isEffectivelyEmpty())
     assertEquals("Bonjour", TextMerge.merge("Message", true, 7, 7, "Bonjour").text)
   }
 }
