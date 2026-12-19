@@ -98,6 +98,7 @@ class AudioRecorder(private val onLimitReached: () -> Unit) {
         if (n < 0) break
         continue
       }
+      VoiceLevel.fromPcm(buf, n)
       var limit = false
       synchronized(bufferLock) {
         val toCopy = minOf(n, max - count)

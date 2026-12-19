@@ -52,8 +52,8 @@ class MurmurePrefs(context: Context) {
     const val KEY_LANGUAGE = "language"
     const val KEY_ENGINE = "engine"
     const val KEY_ONBOARDING_DONE = "onboarding_done"
-    const val KEY_BUBBLE_X = "bubble_x"
-    const val KEY_BUBBLE_Y = "bubble_y"
+    const val KEY_BUBBLE_X = "bubble_x_v2"
+    const val KEY_BUBBLE_Y = "bubble_y_v2"
     val LANGUAGES = setOf("auto", "fr", "en")
     val ENGINES = setOf("auto", "google", "whisper")
   }

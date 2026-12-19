@@ -1,7 +1,5 @@
 package app.murmure.core
 
-import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
@@ -32,45 +30,61 @@ class BubbleOverlay(
   private val onLongPress: () -> Unit
 ) {
   companion object {
-    private const val DIAMETER_DP = 56
-    private const val MARGIN_DP = 12
+    /** Disque visible : la taille du micro de la barre du clavier Google. */
+    private const val DISC_DP = 36
+    /** Zone de toucher, un peu plus grande que le disque pour viser sans peine. */
+    private const val TOUCH_DP = 48
+    /** Hauteur de la barre d'outils en haut du clavier, où se trouve le micro de Gboard. */
+    private const val KEYBOARD_TOOLBAR_DP = 48
+    /** Distance entre le bord droit de l'écran et le centre du micro de Gboard. */
+    private const val MIC_CENTER_FROM_RIGHT_DP = 26
     private const val DRAG_THRESHOLD_PX = 10
     private const val COLOR_ACCENT = 0xFFF97316.toInt()
     private const val COLOR_DANGER = 0xFFEF4444.toInt()
+    /** Orange plus profond du logo pendant l'écoute : l'onde blanche y ressort. */
+    private const val COLOR_RECORDING = 0xFFD9600F.toInt()
   }
 
   private val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
   private val density = context.resources.displayMetrics.density
-  private val sizePx = (DIAMETER_DP * density).roundToInt()
-  private val marginPx = (MARGIN_DP * density).roundToInt()
+  private val sizePx = (TOUCH_DP * density).roundToInt()
+  private val discPx = (DISC_DP * density).roundToInt()
 
+  private val wave = WaveView(context).apply { visibility = View.GONE }
   private val icon = ImageView(context).apply {
     setImageResource(R.drawable.murmure_bubble_mic)
     scaleType = ImageView.ScaleType.CENTER_INSIDE
-    val pad = (14 * density).roundToInt()
+    val pad = (9 * density).roundToInt()
     setPadding(pad, pad, pad, pad)
   }
   private val spinner = ProgressBar(context).apply {
     isIndeterminate = true
     indeterminateTintList = ColorStateList.valueOf(Color.WHITE)
     visibility = View.GONE
-    val pad = (10 * density).roundToInt()
+    val pad = (7 * density).roundToInt()
     setPadding(pad, pad, pad, pad)
   }
-  private val root = FrameLayout(context).apply {
+  private val disc = FrameLayout(context).apply {
     setBackgroundResource(R.drawable.murmure_bubble_bg)
     backgroundTintList = ColorStateList.valueOf(COLOR_ACCENT)
-    elevation = 6 * density
-    addView(icon, FrameLayout.LayoutParams(sizePx, sizePx))
-    addView(spinner, FrameLayout.LayoutParams(sizePx, sizePx))
+    elevation = 3 * density
+    // Ordre d'empilement : l'onde, puis le carré stop (ou le micro) par-dessus.
+    addView(wave, FrameLayout.LayoutParams(discPx, discPx))
+    addView(icon, FrameLayout.LayoutParams(discPx, discPx))
+    addView(spinner, FrameLayout.LayoutParams(discPx, discPx))
+  }
+  private val root = FrameLayout(context).apply {
+    clipChildren = false
+    clipToPadding = false
+    addView(disc, FrameLayout.LayoutParams(discPx, discPx, Gravity.CENTER))
     contentDescription = context.getString(R.string.murmure_bubble_start)
     isFocusable = false
     isFocusableInTouchMode = false
   }
 
   private val params = WindowManager.LayoutParams(
-    WindowManager.LayoutParams.WRAP_CONTENT,
-    WindowManager.LayoutParams.WRAP_CONTENT,
+    (TOUCH_DP * context.resources.displayMetrics.density).roundToInt(),
+    (TOUCH_DP * context.resources.displayMetrics.density).roundToInt(),
     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
     WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
     PixelFormat.TRANSLUCENT
@@ -79,7 +93,6 @@ class BubbleOverlay(
   }
 
   private var attached = false
-  private var pulse: ObjectAnimator? = null
   var state: BubbleState = BubbleState.IDLE
     private set
 
@@ -103,7 +116,7 @@ class BubbleOverlay(
 
   fun hide() {
     if (!attached) return
-    stopPulse()
+    wave.stop()
     try {
       wm.removeView(root)
     } catch (e: Exception) {
@@ -114,31 +127,31 @@ class BubbleOverlay(
 
   fun setState(newState: BubbleState) {
     state = newState
-    stopPulse()
+    wave.stop()
     when (newState) {
       BubbleState.IDLE -> {
-        root.backgroundTintList = ColorStateList.valueOf(COLOR_ACCENT)
+        disc.backgroundTintList = ColorStateList.valueOf(COLOR_ACCENT)
         icon.setImageResource(R.drawable.murmure_bubble_mic)
         icon.visibility = View.VISIBLE
         spinner.visibility = View.GONE
         root.contentDescription = context.getString(R.string.murmure_bubble_start)
       }
       BubbleState.RECORDING -> {
-        root.backgroundTintList = ColorStateList.valueOf(COLOR_DANGER)
+        disc.backgroundTintList = ColorStateList.valueOf(COLOR_RECORDING)
         icon.setImageResource(R.drawable.murmure_bubble_stop)
         icon.visibility = View.VISIBLE
         spinner.visibility = View.GONE
         root.contentDescription = context.getString(R.string.murmure_bubble_stop)
-        startPulse()
+        wave.start()
       }
       BubbleState.TRANSCRIBING -> {
-        root.backgroundTintList = ColorStateList.valueOf(COLOR_ACCENT)
+        disc.backgroundTintList = ColorStateList.valueOf(COLOR_ACCENT)
         icon.visibility = View.GONE
         spinner.visibility = View.VISIBLE
         root.contentDescription = context.getString(R.string.murmure_bubble_transcribing)
       }
       BubbleState.ERROR -> {
-        root.backgroundTintList = ColorStateList.valueOf(COLOR_DANGER)
+        disc.backgroundTintList = ColorStateList.valueOf(COLOR_DANGER)
         icon.setImageResource(R.drawable.murmure_bubble_mic)
         icon.visibility = View.VISIBLE
         spinner.visibility = View.GONE
@@ -152,12 +165,19 @@ class BubbleOverlay(
     root.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
   }
 
-  /** Place la bulle au-dessus du clavier (si l'utilisateur ne l'a pas déplacée). */
+  /**
+   * Place la bulle à l'endroit du micro du clavier Google : à droite, dans la barre
+   * en haut du clavier (si l'utilisateur ne l'a pas déplacée).
+   */
   fun placeAboveKeyboard(imeTop: Int?) {
     if (prefs.bubblePosition != null) return
     val metrics = context.resources.displayMetrics
-    params.x = metrics.widthPixels - sizePx - marginPx
-    params.y = if (imeTop != null && imeTop > 0) imeTop - sizePx - marginPx else (metrics.heightPixels * 0.55f).roundToInt()
+    params.x = metrics.widthPixels - (MIC_CENTER_FROM_RIGHT_DP * density).roundToInt() - sizePx / 2
+    params.y = if (imeTop != null && imeTop > 0) {
+      imeTop + ((KEYBOARD_TOOLBAR_DP * density).roundToInt() - sizePx) / 2
+    } else {
+      (metrics.heightPixels * 0.55f).roundToInt()
+    }
     clampToScreen()
     updateLayout()
   }
@@ -176,7 +196,7 @@ class BubbleOverlay(
       params.x = (saved.first * (metrics.widthPixels - sizePx)).roundToInt()
       params.y = (saved.second * (metrics.heightPixels - sizePx)).roundToInt()
     } else {
-      params.x = metrics.widthPixels - sizePx - marginPx
+      params.x = metrics.widthPixels - (MIC_CENTER_FROM_RIGHT_DP * density).roundToInt() - sizePx / 2
       params.y = (metrics.heightPixels * 0.55f).roundToInt()
     }
   }
@@ -265,18 +285,4 @@ class BubbleOverlay(
     }
   }
 
-  private fun startPulse() {
-    pulse = ObjectAnimator.ofFloat(root, View.ALPHA, 1f, 0.6f).apply {
-      duration = 600
-      repeatMode = ValueAnimator.REVERSE
-      repeatCount = ValueAnimator.INFINITE
-      start()
-    }
-  }
-
-  private fun stopPulse() {
-    pulse?.cancel()
-    pulse = null
-    root.alpha = 1f
-  }
 }

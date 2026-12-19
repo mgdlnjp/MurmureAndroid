@@ -231,7 +231,7 @@ class GoogleLocalSession(
     override fun onBeginningOfSpeech() {
       quickFailures = 0
     }
-    override fun onRmsChanged(rmsdB: Float) = Unit
+    override fun onRmsChanged(rmsdB: Float) = VoiceLevel.fromRmsDb(rmsdB)
     override fun onBufferReceived(buffer: ByteArray?) = Unit
     override fun onEndOfSpeech() = Unit
     override fun onEvent(eventType: Int, params: Bundle?) = Unit

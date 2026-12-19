@@ -4,14 +4,14 @@ const config: ExpoConfig = {
   name: 'Murmure',
   slug: 'murmure-android',
   scheme: 'murmure',
-  version: '0.1.0',
+  version: '0.1.1',
   orientation: 'portrait',
   icon: './assets/images/icon.png',
   userInterfaceStyle: 'automatic',
   platforms: ['android'],
   android: {
     package: 'app.murmure.android',
-    versionCode: 1,
+    versionCode: 2,
     // Confidentialité : l'historique dicté ne doit jamais quitter le téléphone (ni Auto Backup ni transfert).
     allowBackup: false,
     // Permissions de stockage ajoutées par défaut par Expo : inutiles ici.

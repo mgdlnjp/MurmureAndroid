@@ -4,8 +4,8 @@
 
 Dictée vocale Whisper 100 % locale pour Android, avec une bulle flottante qui insère le texte dans le champ actif.
 
-- Une bulle orange apparaît dès qu'un champ de texte est actif (clavier ouvert), dans n'importe quelle app.
-- Un tap : Murmure écoute (bulle rouge + notification « Murmure écoute… »). Un second tap : le texte est inséré au curseur. La transcription se fait toujours **sur le téléphone**.
+- Une petite bulle orange, de la taille du micro du clavier Google, apparaît dès qu’un champ de texte est actif (clavier ouvert), dans n’importe quelle app. Par défaut elle se place à l’endroit de ce micro, à droite de la barre en haut du clavier ; on peut la déplacer.
+- Un tap : Murmure écoute. L’onde du logo bouge dans la bulle au rythme de la voix, derrière le carré stop (notification « Murmure écoute… »). Un second tap : le texte est inséré au curseur. La transcription se fait toujours **sur le téléphone**.
 - **Moteur « Auto » (par défaut) : toujours le plus rapide disponible.**
   - **Rapide** : le moteur vocal d'Android, forcé sur l'appareil (`createOnDeviceSpeechRecognizer`, Android 12+, pack vocal hors ligne). Le téléphone transcrit pendant que tu parles ; au second tap, le texte est inséré presque instantanément (rien ne s'affiche avant). Jamais de repli vers la reconnaissance en ligne.
   - **Whisper** ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)) : utilisé si le moteur rapide n'existe pas sur le téléphone, ou s'il échoue au démarrage (pack de langue absent : Android le télécharge, Whisper prend le relais s'il est installé).
