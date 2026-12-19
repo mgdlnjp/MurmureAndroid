@@ -137,7 +137,7 @@ class BubbleVisibilityEdgeCasesTest {
   @Test fun busyInOwnApp() =
     assertTrue(BubbleVisibility.decide(base.copy(busy = true, focused = field.copy(packageName = own))))
   @Test fun unknownPackageEditable() =
-    assertTrue(BubbleVisibility.decide(base.copy(focused = field.copy(packageName = null), imeVisible = false)))
+    assertTrue(BubbleVisibility.decide(base.copy(focused = field.copy(packageName = null), imeVisible = true)))
   @Test fun disabledAndModelMissing() =
     assertFalse(BubbleVisibility.decide(base.copy(bubbleEnabled = false, modelReady = false)))
   @Test fun nonEditableFocusedWithIme() =

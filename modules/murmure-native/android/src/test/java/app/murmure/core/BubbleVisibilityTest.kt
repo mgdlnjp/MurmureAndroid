@@ -23,8 +23,8 @@ class BubbleVisibilityTest {
   @Test fun visibleWithImeOnly() =
     assertTrue(BubbleVisibility.decide(base.copy(focused = null, imeVisible = true)))
 
-  @Test fun visibleWithEditableWithoutIme() =
-    assertTrue(BubbleVisibility.decide(base.copy(imeVisible = false)))
+  @Test fun hiddenOnEditableFieldWithoutKeyboard() =
+    assertFalse(BubbleVisibility.decide(base.copy(imeVisible = false)))
 
   @Test fun hiddenWithoutFieldNorIme() =
     assertFalse(BubbleVisibility.decide(base.copy(focused = field.copy(isEditable = false), imeVisible = false)))
