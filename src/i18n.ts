@@ -234,10 +234,10 @@ export const strings = {
     a11yPreviewSection: L('Applications téléchargées', 'Downloaded apps'),
     a11yPreviewOn: L('Utiliser Murmini', 'Use Murmini'),
     a11yButton: L('Ouvrir l’Accessibilité', 'Open Accessibility'),
-    a11yGreyed: L('L’interrupteur est grisé ou Android parle de « Paramètre restreint » ?', 'Switch greyed out, or Android says “Restricted setting”?'),
+    a11yGreyed: L('Android affiche « Accès refusé », « Paramètre restreint » ou un interrupteur grisé ?', 'Android shows “Access denied”, “Restricted setting” or a greyed-out switch?'),
     restrictedTitle: L('Android bloque l’interrupteur ? C’est normal', 'Android blocks the switch? That’s normal'),
     restrictedWhy: L(
-      'Par prudence, Android bloque ce réglage pour les applis qui ne viennent pas du Play Store. Tu peux le débloquer en quelques secondes, une seule fois.',
+      'Par prudence, Android bloque ce réglage pour les applis qui ne viennent pas du Play Store, avec un message qui parle d’« informations financières et personnelles ». Murmini n’y touche pas. Tu peux le débloquer en quelques secondes, une seule fois.',
       'To be safe, Android blocks this setting for apps that don’t come from the Play Store. You can unlock it in a few seconds, once.'
     ),
     restrictedHow: [
