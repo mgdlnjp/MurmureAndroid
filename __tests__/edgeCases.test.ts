@@ -114,24 +114,21 @@ describe('nextOnboardingStep — cas limites', () => {
   it('welcome prioritaire même si tout est prêt', () => {
     expect(nextOnboardingStep(status({}), true, false)).toBe('welcome');
   });
-  it('API 33+ avec accessibilité déjà active : pas d’étape restricted', () => {
+  it('API 33+ avec accessibilité déjà active : directement au modèle', () => {
     expect(nextOnboardingStep(status({ overlay: false }), false, true, new Set<StepId>(['overlay']))).toBe('model');
     expect(nextOnboardingStep(status({}), false, true)).toBe('model');
   });
-  it('modèle installé mais accessibilité absente → accessibility (après restricted passé)', () => {
-    expect(nextOnboardingStep(status({ accessibility: false }), true, true)).toBe('restricted');
-    expect(nextOnboardingStep(status({ accessibility: false }), true, true, new Set<StepId>(['restricted']))).toBe(
-      'accessibility'
-    );
+  it('modèle installé mais accessibilité absente → accessibility', () => {
+    expect(nextOnboardingStep(status({ accessibility: false }), true, true)).toBe('accessibility');
   });
-  it('API 32 : restricted jamais proposée', () => {
+  it('API 32 : accessibility aussi', () => {
     expect(nextOnboardingStep(status({ sdkInt: 32, accessibility: false }), true, true)).toBe('accessibility');
   });
   it('micro retiré après coup → retour à microphone', () => {
     expect(nextOnboardingStep(status({ microphone: false }), true, true)).toBe('microphone');
   });
-  it('étapes passables = notifications, overlay, restricted uniquement', () => {
-    expect([...SKIPPABLE_STEPS].sort()).toEqual(['notifications', 'overlay', 'restricted']);
+  it('étapes passables = notifications et overlay uniquement', () => {
+    expect([...SKIPPABLE_STEPS].sort()).toEqual(['notifications', 'overlay']);
   });
   it('isReady ignore overlay/notifications et sdkInt', () => {
     expect(isReady(status({ overlay: false, notifications: false, sdkInt: 24 }), true)).toBe(true);

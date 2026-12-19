@@ -1,5 +1,5 @@
 import type { PermissionStatus } from '@/modules/murmure-native';
-import { isReady, nextOnboardingStep, ONBOARDING_STEPS, type StepId } from '@/src/onboarding';
+import { isReady, nextOnboardingStep, ONBOARDING_STEPS, type StepId, visibleSteps } from '@/src/onboarding';
 
 const none = (sdkInt: number): PermissionStatus => ({
   microphone: false,
@@ -24,7 +24,6 @@ describe('ONBOARDING_STEPS', () => {
       'microphone',
       'notifications',
       'overlay',
-      'restricted',
       'accessibility',
       'model',
       'done',
@@ -43,8 +42,7 @@ describe('nextOnboardingStep (Android 13+, sdk 33)', () => {
     s = { ...s, notifications: true };
     expect(nextOnboardingStep(s, false, true)).toBe('overlay');
     s = { ...s, overlay: true };
-    expect(nextOnboardingStep(s, false, true)).toBe('restricted');
-    expect(nextOnboardingStep(s, false, true, new Set<StepId>(['restricted']))).toBe('accessibility');
+    expect(nextOnboardingStep(s, false, true)).toBe('accessibility');
     s = { ...s, accessibility: true };
     expect(nextOnboardingStep(s, false, true)).toBe('model');
     expect(nextOnboardingStep(s, true, true)).toBe('done');
@@ -53,11 +51,11 @@ describe('nextOnboardingStep (Android 13+, sdk 33)', () => {
   it('lets optional steps be skipped', () => {
     const s = { ...none(sdk), microphone: true };
     const skipped = new Set<StepId>(['notifications', 'overlay']);
-    expect(nextOnboardingStep(s, false, true, skipped)).toBe('restricted');
+    expect(nextOnboardingStep(s, false, true, skipped)).toBe('accessibility');
   });
 
   it('never skips microphone or accessibility', () => {
-    const skipped = new Set<StepId>(['microphone', 'accessibility', 'restricted', 'notifications', 'overlay']);
+    const skipped = new Set<StepId>(['microphone', 'accessibility', 'notifications', 'overlay']);
     expect(nextOnboardingStep(none(sdk), false, true, skipped)).toBe('microphone');
     expect(nextOnboardingStep({ ...none(sdk), microphone: true }, false, true, skipped)).toBe('accessibility');
   });
@@ -65,7 +63,7 @@ describe('nextOnboardingStep (Android 13+, sdk 33)', () => {
 
 describe('nextOnboardingStep (Android 12L, sdk 32)', () => {
   const sdk = 32;
-  it('skips notifications and restricted steps', () => {
+  it('skips the notifications step', () => {
     let s = { ...none(sdk), microphone: true };
     expect(nextOnboardingStep(s, false, true)).toBe('overlay');
     s = { ...s, overlay: true };
@@ -88,5 +86,12 @@ describe('isReady', () => {
     expect(isReady({ ...all(34), microphone: false }, true)).toBe(false);
     expect(isReady({ ...all(34), accessibility: false }, true)).toBe(false);
     expect(isReady({ ...all(34), overlay: false, notifications: false }, true)).toBe(true);
+  });
+});
+
+describe('visibleSteps', () => {
+  it('shows notifications only on Android 13+ and the model only when needed', () => {
+    expect(visibleSteps(33, true)).toEqual(['welcome', 'microphone', 'notifications', 'overlay', 'accessibility', 'model', 'done']);
+    expect(visibleSteps(32, false)).toEqual(['welcome', 'microphone', 'overlay', 'accessibility', 'done']);
   });
 });
